@@ -1,0 +1,26 @@
+---
+import Layout from '../layouts/Layout.astro'
+import SiteHeader from '../components/SiteHeader.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import FeaturedPost from '../components/FeaturedPost.astro'
+import PostList from '../components/PostList.astro'
+import Divider from '../components/Divider.astro'
+import { getSortedPosts, readingTime } from '../lib/posts'
+
+const posts = await getSortedPosts()
+const [featured, ...earlier] = posts
+---
+
+<Layout>
+  <SiteHeader />
+  {featured && <FeaturedPost post={featured} minutes={readingTime(featured.body)} />}
+  {
+    earlier.length > 0 && (
+      <>
+        <Divider class="mt-11 mb-7 sm:mt-18 sm:mb-12" />
+        <PostList posts={earlier} />
+      </>
+    )
+  }
+  <SiteFooter />
+</Layout>

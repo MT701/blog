@@ -1,0 +1,16 @@
+---
+import PostListItem from './PostListItem.astro'
+import type { Post } from '../lib/posts'
+
+interface Props {
+  posts: Post[]
+  heading?: string
+}
+
+const { posts, heading = 'Earlier' } = Astro.props
+---
+
+<section class="flex flex-col">
+  <h2 class="pb-2 font-mono text-eyebrow font-normal uppercase text-muted-3">{heading}</h2>
+  {posts.map((post) => <PostListItem post={post} />)}
+</section>

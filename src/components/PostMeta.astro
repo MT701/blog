@@ -1,0 +1,14 @@
+---
+import FormattedDate from './FormattedDate.astro'
+
+interface Props {
+  date: Date
+  minutes: number
+}
+
+const { date, minutes } = Astro.props
+---
+
+<div class="font-mono text-meta text-muted-2">
+  <FormattedDate date={date} /> &middot; {minutes} min
+</div>

@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  /* page */
+  --color-canvas: oklch(0.985 0.004 95); /* off-white page */
+  --color-surface: oklch(0.965 0.006 95); /* code block bg, list row hover */
+  /* ink */
+  --color-ink: oklch(0.24 0.008 95); /* headings, list titles */
+  --color-body: oklch(0.30 0.008 95); /* post body copy */
+  --color-body-soft: oklch(0.36 0.008 95); /* home lede paragraphs */
+  --color-muted: oklch(0.52 0.008 95); /* list summaries */
+  --color-muted-2: oklch(0.58 0.008 95); /* dates, meta */
+  --color-muted-3: oklch(0.60 0.008 95); /* section labels, footer */
+  /* lines */
+  --color-rule: oklch(0.89 0.006 95); /* section dividers, TL;DR */
+  --color-rule-soft: oklch(0.92 0.006 95); /* between list rows */
+  --color-rule-code: oklch(0.90 0.006 95);
+  --color-edge: oklch(0.87 0.006 95); /* card / viewport border */
+  /* accent */
+  --color-accent: oklch(0.50 0.11 245); /* links, SQL keywords */
+  --color-accent-alt: oklch(0.52 0.10 40); /* string + numeric literals */
+  --color-select: oklch(0.86 0.05 245); /* ::selection */
+
+  --font-sans: "Instrument Sans", Helvetica, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --text-title: 44px;
+  --text-title--line-height: 1.08;
+  --text-title--letter-spacing: -0.028em;
+  --text-title-sm: 30px;
+  --text-title-sm--line-height: 1.12;
+  --text-title-sm--letter-spacing: -0.024em;
+  --text-prose: 19px;
+  --text-prose--line-height: 1.7;
+  --text-prose-lede: 19px;
+  --text-prose-lede--line-height: 1.65;
+  --text-prose-sm: 17px;
+  --text-prose-sm--line-height: 1.65;
+  --text-tldr: 16.5px;
+  --text-tldr--line-height: 1.55;
+  --text-tldr-sm: 15.5px;
+  --text-tldr-sm--line-height: 1.5;
+  --text-row: 17px;
+  --text-row--line-height: 1.3;
+  --text-row--letter-spacing: -0.012em;
+  --text-row-sub: 15px;
+  --text-row-sub--line-height: 1.5;
+  --text-meta: 12px; /* dates */
+  --text-meta--letter-spacing: 0.06em;
+  --text-label: 11px; /* TL;DR, uppercase */
+  --text-label--letter-spacing: 0.1em;
+  --text-eyebrow: 12px; /* "Earlier", uppercase */
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-code: 13.5px;
+  --text-code--line-height: 1.75;
+  --text-code-sm: 12.5px;
+  --text-code-sm--line-height: 1.75;
+  --text-caption: 13px; /* mono note under code */
+  --text-caption--line-height: 1.6;
+
+  --font-weight-title: 500;
+
+  --container-measure: 720px; /* content column: max-w-measure */
+  --container-phone: 390px; /* w-phone */
+
+  --shadow-card: 0 1px 2px oklch(0.2 0.01 95 / 0.04);
+}
+
+/* label | summary, gap-6 */
+@utility grid-cols-tldr {
+  grid-template-columns: 88px 1fr;
+}
+
+/* date | title, desktop list rows */
+@utility grid-cols-entry {
+  grid-template-columns: 96px 1fr;
+}
+
+/* 2px rule under the TL;DR — fades into the page at the right */
+@utility bg-grad-rule {
+  background-image: linear-gradient(90deg, oklch(0.72 0.17 300), oklch(0.72 0.14 20) 30%, oklch(0.73 0.17 48) 55%, oklch(0.8 0.11 80) 76%, oklch(0.985 0.004 95) 98%);
+}
+
+::selection {
+  background: var(--color-select);
+}
+
+a:hover {
+  color: var(--color-accent);
+}
+
+:root {
+  --astro-code-foreground: oklch(0.32 0.008 95);
+  --astro-code-background: var(--color-surface);
+  --astro-code-token-keyword: var(--color-accent);
+  --astro-code-token-string: var(--color-accent-alt);
+  --astro-code-token-string-expression: var(--color-accent-alt);
+  --astro-code-token-constant: var(--color-accent-alt);
+  --astro-code-token-function: oklch(0.32 0.008 95);
+  --astro-code-token-parameter: oklch(0.32 0.008 95);
+  --astro-code-token-comment: var(--color-muted-2);
+  --astro-code-token-punctuation: oklch(0.32 0.008 95);
+  --astro-code-token-link: var(--color-accent);
+}
+
+/* Structure notes
+ * ---------------
+ * Page:      bg-canvas, text-ink, font-sans, mx-auto max-w-measure
+ * Padding:   desktop px-10 pt-24 pb-30 · mobile px-6 pt-12 pb-16
+ * Header:    name at text-[15px] font-semibold tracking-[-0.01em]; no nav items
+ * Home:      full first post, then hairline (bg-rule my-18), then "Earlier" list
+ * List rows: desktop grid-cols-entry gap-6 py-5 border-b border-rule-soft,
+ *            hover:bg-surface (add -mx-3 px-3 so the tint bleeds past the text);
+ *            mobile stacks date over title, same border
+ * TL;DR:     grid-cols-tldr gap-6, then a separate <div class="h-0.5 bg-grad-rule">
+ *            directly beneath it. No top border, no box, no fill.
+ *            Mobile: label stacked above the lines, same gradient rule.
+ * Code:      bg-surface border border-rule-code rounded-[3px] p-5 overflow-auto;
+ *            keywords text-accent, literals text-accent-alt.
+ *            Mobile: -mx-6 so it bleeds to the screen edge and scrolls sideways.
+ * Links:     text-accent, underline offset-[3px] decoration-1 for inline links;
+ *            nav/meta links inherit ink and go text-accent on hover.
+ * Selection: ::selection uses --color-select (defined above).
+ * Fonts:     Instrument Sans 400–700 + JetBrains Mono 400/500, Google Fonts.
+ * Body copy always gets text-wrap: pretty.
+ */

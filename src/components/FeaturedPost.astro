@@ -1,0 +1,24 @@
+---
+import PostMeta from './PostMeta.astro'
+import type { Post } from '../lib/posts'
+
+interface Props {
+  post: Post
+  minutes: number
+}
+
+const { post, minutes } = Astro.props
+const lede = post.data.lede ?? [post.data.description]
+---
+
+<article class="flex flex-col gap-[18px] sm:gap-6 sm:pb-6">
+  <PostMeta date={post.data.pubDate} minutes={minutes} />
+  <h1 class="text-title-sm font-title text-pretty sm:text-title">{post.data.title}</h1>
+  {lede.map((paragraph) => <p class="text-prose-sm text-pretty text-body-soft sm:text-prose-lede">{paragraph}</p>)}
+  <a
+    href={`/posts/${post.id}/`}
+    class="self-start pt-3 pb-1 font-mono text-[13px] text-accent sm:pt-2 sm:pb-0"
+  >
+    Continue reading &rarr;
+  </a>
+</article>

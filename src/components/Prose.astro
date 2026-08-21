@@ -1,0 +1,100 @@
+<div class="prose flex flex-col gap-[22px] sm:gap-[26px]">
+  <slot />
+</div>
+
+<style>
+  .prose :global(p) {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--color-body);
+    text-wrap: pretty;
+  }
+
+  .prose :global(h2) {
+    margin: 14px 0 0;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: oklch(0.5 0.008 95);
+  }
+
+  .prose :global(pre) {
+    margin: 0 -24px;
+    padding: 16px 18px;
+    border: 1px solid var(--color-rule-code);
+    border-radius: 3px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    overflow-x: auto;
+  }
+
+  .prose :global(pre) + :global(p:has(> em:only-child)) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-muted-2);
+  }
+
+  .prose :global(pre) + :global(p:has(> em:only-child)) :global(em) {
+    font-style: normal;
+  }
+
+  .prose :global(blockquote) {
+    margin: 4px 0;
+    padding-left: 18px;
+    border-left: 2px solid oklch(0.8 0.008 95);
+    color: oklch(0.42 0.008 95);
+  }
+
+  .prose :global(blockquote p) {
+    color: inherit;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .prose :global(a) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(code) {
+    font-family: var(--font-mono);
+  }
+
+  @media (min-width: 640px) {
+    .prose :global(p) {
+      font-size: 19px;
+      line-height: 1.7;
+    }
+
+    .prose :global(h2) {
+      margin-top: 24px;
+      font-size: 15px;
+    }
+
+    .prose :global(pre) {
+      margin: 0;
+      padding: 20px 22px;
+      font-size: 13.5px;
+    }
+
+    .prose :global(pre) + :global(p:has(> em:only-child)) {
+      font-size: 13px;
+    }
+
+    .prose :global(blockquote) {
+      margin: 8px 0;
+      padding-left: 22px;
+    }
+
+    .prose :global(blockquote p) {
+      font-size: 19px;
+      line-height: 1.65;
+    }
+  }
+</style>

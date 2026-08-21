@@ -1,0 +1,23 @@
+---
+import FormattedDate from './FormattedDate.astro'
+import type { Post } from '../lib/posts'
+
+interface Props {
+  post: Post
+}
+
+const { post } = Astro.props
+---
+
+<a
+  href={`/posts/${post.id}/`}
+  class="flex flex-col gap-[5px] border-b border-rule-soft py-4 last:border-b-0 hover:text-ink sm:-mx-3 sm:grid sm:grid-cols-entry sm:gap-6 sm:px-3 sm:py-5 sm:hover:bg-surface"
+>
+  <span class="font-mono text-meta text-muted-3 sm:pt-1">
+    <FormattedDate date={post.data.pubDate} short />
+  </span>
+  <span class="flex flex-col gap-1">
+    <span class="text-row font-medium text-pretty">{post.data.title}</span>
+    <span class="hidden text-row-sub text-muted sm:block">{post.data.description}</span>
+  </span>
+</a>

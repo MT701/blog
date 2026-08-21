@@ -1,0 +1,39 @@
+---
+import { render } from 'astro:content'
+import Layout from '../../layouts/Layout.astro'
+import SiteHeader from '../../components/SiteHeader.astro'
+import PostMeta from '../../components/PostMeta.astro'
+import Tldr from '../../components/Tldr.astro'
+import Prose from '../../components/Prose.astro'
+import PostNav from '../../components/PostNav.astro'
+import Divider from '../../components/Divider.astro'
+import { getSortedPosts, readingTime } from '../../lib/posts'
+
+export async function getStaticPaths() {
+  const posts = await getSortedPosts()
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+  }))
+}
+
+const { post, newer, older } = Astro.props
+const { Content } = await render(post)
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+  <SiteHeader back />
+  <article class="flex flex-col gap-[22px] sm:gap-[26px]">
+    <PostMeta date={post.data.pubDate} minutes={readingTime(post.body)} />
+    <h1 class="text-title-sm font-title text-pretty sm:text-title">{post.data.title}</h1>
+    {post.data.tldr && <Tldr items={post.data.tldr} />}
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+  <Divider class="mt-11 mb-6 sm:mt-18 sm:mb-7" />
+  <PostNav
+    prev={older && { href: `/posts/${older.id}/`, title: older.data.title }}
+    next={newer && { href: `/posts/${newer.id}/`, title: newer.data.title }}
+  />
+</Layout>

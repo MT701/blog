@@ -1,0 +1,19 @@
+---
+import { SITE } from '../consts'
+
+interface Props {
+  back?: boolean
+}
+
+const { back = false } = Astro.props
+---
+
+<header class="flex items-baseline justify-between pb-12 sm:pb-18">
+  {
+    back ? (
+      <a href="/" class="font-mono text-[13px] text-muted">&larr; Writing</a>
+    ) : (
+      <a href="/" class="text-[15px] font-semibold tracking-[-0.01em]">{SITE.title}</a>
+    )
+  }
+</header>
