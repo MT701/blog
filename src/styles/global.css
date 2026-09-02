@@ -57,6 +57,10 @@
   --text-code-sm--line-height: 1.75;
   --text-caption: 13px; /* mono note under code */
   --text-caption--line-height: 1.6;
+  --text-rsvp: 60px; /* speed reader word, desktop */
+  --text-rsvp--line-height: 1;
+  --text-rsvp-sm: 34px; /* speed reader word, mobile */
+  --text-rsvp-sm--line-height: 1;
 
   --font-weight-title: 500;
 

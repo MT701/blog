@@ -7,6 +7,7 @@ import Tldr from '../../components/Tldr.astro'
 import Prose from '../../components/Prose.astro'
 import PostNav from '../../components/PostNav.astro'
 import Divider from '../../components/Divider.astro'
+import SpeedReader from '../../components/SpeedReader.astro'
 import { getSortedPosts, readingTime } from '../../lib/posts'
 
 export async function getStaticPaths() {
@@ -22,7 +23,7 @@ const { Content } = await render(post)
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
-  <SiteHeader back />
+  <SiteHeader back speedRead />
   <article class="flex flex-col gap-[22px] sm:gap-[26px]">
     <PostMeta date={post.data.pubDate} minutes={readingTime(post.body)} />
     <h1 class="text-title-sm font-title text-pretty sm:text-title">{post.data.title}</h1>
@@ -36,4 +37,5 @@ const { Content } = await render(post)
     prev={older && { href: `/posts/${older.id}/`, title: older.data.title }}
     next={newer && { href: `/posts/${newer.id}/`, title: newer.data.title }}
   />
+  <SpeedReader />
 </Layout>

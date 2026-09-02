@@ -1,0 +1,232 @@
+---
+// RSVP speed reader. Streams the current post's prose one word at a time,
+// highlighting the optimal-recognition-point letter. Reads from the rendered
+// `.prose` DOM (code blocks excluded), so it always matches what is on the page.
+// The header trigger lives in SiteHeader.astro (data-sr="trigger").
+---
+
+<div
+  data-sr="overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Speed reader"
+  tabindex="-1"
+  style="display: none"
+  class="fixed inset-0 z-50 flex flex-col bg-canvas outline-none"
+>
+  <div
+    class="flex items-center justify-between px-6 py-5 font-mono text-[11px] uppercase tracking-[0.09em] text-muted-3"
+  >
+    <button
+      type="button"
+      data-sr="close"
+      class="-my-2 py-2 text-muted-2 hover:text-accent"
+    >
+      Close
+    </button>
+    <span data-sr="counter">&mdash; / &mdash;</span>
+  </div>
+
+  <div class="flex flex-1 items-center justify-center px-6 pb-10">
+    <div
+      class="grid grid-cols-[1fr_auto_1fr] items-center gap-y-[14px] font-sans font-medium tracking-[-0.02em] text-ink text-rsvp-sm sm:gap-y-[18px] sm:text-rsvp"
+    >
+      <div></div>
+      <div class="mx-auto h-[11px] w-px bg-accent sm:h-[15px]"></div>
+      <div></div>
+      <div data-sr="before" style="text-align: right; white-space: pre"></div>
+      <div data-sr="pivot" class="text-accent" style="white-space: pre"></div>
+      <div data-sr="after" style="text-align: left; white-space: pre"></div>
+      <div></div>
+      <div class="mx-auto h-[11px] w-px bg-accent sm:h-[15px]"></div>
+      <div></div>
+    </div>
+  </div>
+
+  <div
+    class="flex items-center justify-between px-6 py-5 font-mono text-[13px] text-muted-2 sm:text-[12px]"
+  >
+    <div class="flex items-center gap-[22px] sm:gap-5">
+      <button type="button" data-sr="play" class="-my-2 py-2 text-body">Play</button>
+      <button type="button" data-sr="restart" class="-my-2 py-2">Restart</button>
+    </div>
+    <button type="button" data-sr="wpm" class="-my-2 py-2 tracking-[0.04em]">300 wpm</button>
+  </div>
+
+  <div class="h-px bg-rule-code">
+    <div data-sr="progress" class="h-px bg-accent" style="width: 0%"></div>
+  </div>
+</div>
+
+<script>
+  const overlay = document.querySelector<HTMLElement>('[data-sr="overlay"]')
+  const trigger = document.querySelector<HTMLElement>('[data-sr="trigger"]')
+  const prose = document.querySelector('.prose')
+
+  if (overlay && trigger && prose) {
+    // Word source: the rendered prose, minus code blocks.
+    const clone = prose.cloneNode(true) as HTMLElement
+    clone.querySelectorAll('pre').forEach((n) => n.remove())
+    const words = (clone.textContent || '').trim().split(/\s+/).filter(Boolean)
+    const total = words.length
+
+    if (total > 0) {
+      trigger.style.display = ''
+
+      const pick = (name: string) =>
+        overlay.querySelector<HTMLElement>(`[data-sr="${name}"]`)!
+      const el = {
+        before: pick('before'),
+        pivot: pick('pivot'),
+        after: pick('after'),
+        counter: pick('counter'),
+        progress: pick('progress'),
+        play: pick('play'),
+        restart: pick('restart'),
+        wpm: pick('wpm'),
+        close: pick('close'),
+      }
+
+      const WPM_STEPS = [300, 450, 600, 800]
+      const STORE_KEY = 'speed-reader-wpm'
+
+      let wpm = 300
+      try {
+        const saved = parseInt(localStorage.getItem(STORE_KEY) || '', 10)
+        if (WPM_STEPS.includes(saved)) wpm = saved
+      } catch {}
+
+      let i = 0
+      let playing = false
+      let done = false
+      let timer: ReturnType<typeof setTimeout> | undefined
+
+      // Optimal recognition point: where the eye should land in the word.
+      const pivotIndex = (w: string) => {
+        const n = w.replace(/[^A-Za-z0-9'-]/g, '').length
+        if (n <= 1) return 0
+        if (n <= 5) return 1
+        if (n <= 9) return 2
+        return 3
+      }
+
+      // Longer words and sentence punctuation get more time on screen.
+      const delay = (w: string) => {
+        let d = 60000 / wpm
+        if (w.length > 8) d *= 1.2
+        if (/[,;:)]$/.test(w)) d *= 1.5
+        if (/[.!?]["')]?$/.test(w)) d *= 2
+        return d
+      }
+
+      const render = () => {
+        const w = words[Math.min(i, total - 1)] || ''
+        const p = pivotIndex(w)
+        el.before.textContent = w.slice(0, p)
+        el.pivot.textContent = w.slice(p, p + 1)
+        el.after.textContent = w.slice(p + 1)
+        const shown = Math.min(i + 1, total)
+        el.counter.textContent = `${shown} / ${total}`
+        el.progress.style.width = `${((shown / total) * 100).toFixed(1)}%`
+        el.play.textContent = playing ? 'Pause' : done ? 'Play again' : 'Play'
+        el.wpm.textContent = `${wpm} wpm`
+      }
+
+      const schedule = () => {
+        clearTimeout(timer)
+        if (!playing) return
+        timer = setTimeout(() => {
+          if (!playing) return
+          if (i + 1 >= total) {
+            playing = false
+            done = true
+            render()
+          } else {
+            i += 1
+            render()
+            schedule()
+          }
+        }, delay(words[i] || ''))
+      }
+
+      const play = (reset: boolean) => {
+        clearTimeout(timer)
+        if (reset || done) i = 0
+        playing = true
+        done = false
+        render()
+        schedule()
+      }
+
+      const pause = () => {
+        clearTimeout(timer)
+        playing = false
+        render()
+      }
+
+      const step = (dir: number) => {
+        clearTimeout(timer)
+        playing = false
+        done = false
+        i = Math.max(0, Math.min(total - 1, i + dir))
+        render()
+      }
+
+      let lastFocus: HTMLElement | null = null
+
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          close()
+        } else if (e.key === ' ' || e.code === 'Space') {
+          // If a control button has focus, let its native activation handle it.
+          if (document.activeElement instanceof HTMLButtonElement) return
+          e.preventDefault()
+          playing ? pause() : play(false)
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          step(1)
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          step(-1)
+        }
+      }
+
+      const open = () => {
+        lastFocus = document.activeElement as HTMLElement
+        overlay.style.display = ''
+        document.body.style.overflow = 'hidden'
+        document.addEventListener('keydown', onKey)
+        overlay.focus()
+        // Show the first word paused; the reader waits for Play (or Space).
+        clearTimeout(timer)
+        i = 0
+        playing = false
+        done = false
+        render()
+      }
+
+      function close() {
+        pause()
+        overlay!.style.display = 'none'
+        document.body.style.overflow = ''
+        document.removeEventListener('keydown', onKey)
+        lastFocus?.focus()
+      }
+
+      trigger.addEventListener('click', open)
+      el.close.addEventListener('click', close)
+      el.play.addEventListener('click', () => (playing ? pause() : play(false)))
+      el.restart.addEventListener('click', () => play(true))
+      el.wpm.addEventListener('click', () => {
+        wpm = WPM_STEPS[(WPM_STEPS.indexOf(wpm) + 1) % WPM_STEPS.length]
+        try {
+          localStorage.setItem(STORE_KEY, String(wpm))
+        } catch {}
+        render()
+        if (playing) schedule()
+      })
+
+      render()
+    }
+  }
+</script>
