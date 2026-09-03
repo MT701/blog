@@ -103,7 +103,7 @@
 
       // Optimal recognition point: where the eye should land in the word.
       const pivotIndex = (w: string) => {
-        const n = w.replace(/[^A-Za-z0-9'-]/g, '').length
+        const n = w.replace(/[^A-Za-z0-9'’-]/g, '').length
         if (n <= 1) return 0
         if (n <= 5) return 1
         if (n <= 9) return 2
@@ -111,11 +111,13 @@
       }
 
       // Longer words and sentence punctuation get more time on screen.
+      // Terminal marks may be trailed by closing quotes/brackets — including the
+      // typographic ” ’ … that the markdown renderer produces from " ' ...
       const delay = (w: string) => {
         let d = 60000 / wpm
         if (w.length > 8) d *= 1.2
-        if (/[,;:)]$/.test(w)) d *= 1.5
-        if (/[.!?]["')]?$/.test(w)) d *= 2
+        if (/[,;:)\]][”’"')\]]*$/.test(w)) d *= 1.5
+        if (/[.!?…][”’"')\]]*$/.test(w)) d *= 2
         return d
       }
 
