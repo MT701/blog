@@ -19,6 +19,7 @@
   /* accent */
   --color-accent: oklch(0.50 0.11 245); /* links, SQL keywords */
   --color-accent-alt: oklch(0.52 0.10 40); /* string + numeric literals */
+  --color-pivot: oklch(0.55 0.20 252); /* speed-reader ORP anchor — vivid blue (chroma cranked well past the muted --color-accent) */
   --color-select: oklch(0.86 0.05 245); /* ::selection */
 
   --font-sans: "Instrument Sans", Helvetica, sans-serif;
