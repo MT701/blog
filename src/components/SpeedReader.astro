@@ -193,10 +193,23 @@
         }
       }
 
+      // Keep Tab focus inside the dialog: mark the reader's siblings (header,
+      // article, nav — everything else on the page) inert while it is open.
+      const setBackgroundInert = (on: boolean) => {
+        const parent = overlay.parentElement
+        if (!parent) return
+        for (const child of Array.from(parent.children)) {
+          if (child === overlay) continue
+          if (on) child.setAttribute('inert', '')
+          else child.removeAttribute('inert')
+        }
+      }
+
       const open = () => {
         lastFocus = document.activeElement as HTMLElement
         overlay.style.display = ''
         document.body.style.overflow = 'hidden'
+        setBackgroundInert(true)
         document.addEventListener('keydown', onKey)
         overlay.focus()
         // Show the first word paused; the reader waits for Play (or Space).
@@ -211,6 +224,7 @@
         pause()
         overlay!.style.display = 'none'
         document.body.style.overflow = ''
+        setBackgroundInert(false)
         document.removeEventListener('keydown', onKey)
         lastFocus?.focus()
       }
